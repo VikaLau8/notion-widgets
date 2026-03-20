@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Daily Writing Tip</title>
+<style>
+body {
+  margin: 0;
+  font-family: Georgia, serif;
+  background: #f6efe7;
+  color: #3a2f2a;
+}
+
+.container {
+  max-width: 600px;
+  margin: auto;
+  padding: 20px;
+}
+
+.card {
+  background: #fff8f0;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+}
+
+.date {
+  font-size: 14px;
+  opacity: 0.7;
+  margin-bottom: 10px;
+}
+
+.title {
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+
+.tip {
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+.example {
+  font-style: italic;
+  opacity: 0.85;
+  margin-bottom: 12px;
+  white-space: pre-line;
+}
+
+.exercise {
+  background: #f3e4d7;
+  padding: 10px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+button {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  background: #e8c3a3;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #ddb392;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="card">
+    <div class="date" id="date"></div>
+    <div class="title" id="title"></div>
+    <div class="tip" id="tip"></div>
+    <div class="example" id="example"></div>
+    <div class="exercise" id="exercise" style="display:none;"></div>
+    <button onclick="copyTip()">Copy Tip</button>
+  </div>
+</div>
+
+<script>
+const tips = const tips = [
+{
+title: "Let Beauty Distract From Threat",
+tip: "In immersive fantasy, danger often becomes more powerful when it arrives wrapped in beauty. Let the reader lower their guard before you introduce tension.",
+example: "The lake shimmered like molten gold under the setting sun. It took him a moment too long to notice there were no birds, no insects—nothing alive at all.",
+exercise: "Write a peaceful scene that subtly signals something is wrong."
+},
+{
+title: "Anchor Emotion in the Body",
+tip: "Abstract emotions become real when translated into physical sensation. Focus on what the body does before naming the feeling.",
+example: "Her fingers curled into her sleeves, nails pressing into her skin until the sting grounded her.",
+exercise: "Describe fear without using the word 'fear' or any synonyms."
+},
+{
+title: "Use Silence as Dialogue",
+tip: "What a character doesn’t say can carry more weight than what they do. Let pauses, interruptions, and avoidance speak.",
+example: "“You knew,” he said.\nShe adjusted her gloves. “It wasn’t that simple.”",
+exercise: "Write a conversation where one character avoids answering the main question."
+},
+{
+title: "Filter the World Through Bias",
+tip: "Description should reflect the character’s mindset. Two characters should never describe the same place the same way.",
+example: "To her, the palace was radiant—gold and light and legacy. To him, it was a cage dressed in silk.",
+exercise: "Describe the same room from two opposing perspectives."
+},
+{
+title: "Let Objects Carry Memory",
+tip: "Objects can hold emotional weight when tied to past experiences. Use them to imply history without exposition.",
+example: "He turned the ring slowly, as if it might remember the hand that once wore it.",
+exercise: "Write a scene centered around an object with emotional significance."
+},
+{
+title: "Disrupt Patterns to Signal Change",
+tip: "When something important shifts, break the established rhythm of your prose.",
+example: "She had always followed the rules. Always.\n\nThis time, she didn’t.",
+exercise: "Write a paragraph that visually breaks at the moment of decision."
+},
+{
+title: "Make the Setting React",
+tip: "Let the environment feel alive by subtly responding to the character’s presence or mood.",
+example: "The torches flickered as he passed, shadows bending toward him like something curious.",
+exercise: "Write a scene where the setting feels aware of the character."
+},
+{
+title: "Hide Emotion Inside Action",
+tip: "Characters often express emotion through what they do, not what they say.",
+example: "He poured her tea before his own, hands steady despite the tightness in his chest.",
+exercise: "Show affection without using dialogue."
+},
+{
+title: "Contrast Internal and External Worlds",
+tip: "Tension increases when what a character feels contradicts what’s happening around them.",
+example: "Cheers erupted as the crown touched her head. She felt nothing.",
+exercise: "Write a victory scene from someone who feels empty."
+},
+{
+title: "Let Metaphors Reveal Character",
+tip: "The metaphors a character uses should reflect their background and experiences.",
+example: "Hope settled in his chest—not like light, but like the steady weight of a blade he knew how to carry.",
+exercise: "Write a metaphor shaped by a warrior’s perspective."
+},
+{
+title: "Delay Information Strategically",
+tip: "Hold back key details for a few beats to create tension and curiosity.",
+example: "He heard the footsteps first. Slow. Uneven.\n\nThen he saw what made them.",
+exercise: "Write a reveal where the description comes after the sound."
+},
+{
+title: "Use Small Details to Imply Scale",
+tip: "Instead of describing something as ‘massive,’ show its scale through how characters interact with it.",
+example: "It took them half a day just to reach the base of the door.",
+exercise: "Describe something enormous without using size adjectives."
+},
+{
+title: "Let Dialogue Carry Subtext",
+tip: "Characters rarely say exactly what they mean—layer meaning beneath the surface.",
+example: "“You came back.”\n“I said I would.”",
+exercise: "Write a reunion where resentment is hidden under polite words."
+},
+{
+title: "Make Comfort Feel Fragile",
+tip: "Moments of peace should feel temporary, especially in tense narratives.",
+example: "For a moment, the world softened. Then the door creaked open.",
+exercise: "Write a calm moment interrupted by subtle tension."
+},
+{
+title: "Use Repetition for Emotional Weight",
+tip: "Repeating a word or phrase can emphasize obsession, fear, or longing.",
+example: "Stay. Just stay. Just a little longer.",
+exercise: "Write a line that uses repetition to show desperation."
+},
+{
+title: "Let the Reader Infer Relationships",
+tip: "Avoid explaining relationships directly—show them through behavior and familiarity.",
+example: "She didn’t knock before entering. He didn’t look up when she did.",
+exercise: "Write a scene that shows closeness without stating it."
+},
+{
+title: "Use Contrast to Sharpen Imagery",
+tip: "Place opposing images or ideas next to each other to make both more vivid.",
+example: "Snow fell softly over the battlefield, covering blood with something almost gentle.",
+exercise: "Write a beautiful image layered over something violent."
+},
+{
+title: "Let Setting Reflect Culture",
+tip: "Worldbuilding should appear naturally through architecture, habits, and environment.",
+example: "Even the smallest homes had carved doorways—protection wasn’t optional here.",
+exercise: "Show a culture’s values through one setting detail."
+},
+{
+title: "Control Pacing With Paragraphs",
+tip: "Short paragraphs speed reading; long ones slow it down. Use this intentionally.",
+example: "He ran.\n\nDidn’t look back.\n\nCouldn’t.",
+exercise: "Rewrite a paragraph to make it feel faster."
+},
+{
+title: "Make Dialogue Interruptible",
+tip: "Realistic dialogue includes interruptions, pauses, and overlaps.",
+example: "“I thought you—”\n“I know what you thought.”",
+exercise: "Write dialogue with at least one interruption."
+},
+{
+title: "Let Fear Be Specific",
+tip: "General fear is weak. Specific fear is vivid and personal.",
+example: "It wasn’t the dark that unsettled him—it was the feeling that something in it knew his name.",
+exercise: "Write a fear tied to a specific detail."
+},
+{
+title: "Show Status Through Behavior",
+tip: "Power is revealed in how characters move, speak, and take up space.",
+example: "She didn’t raise her voice. She didn’t need to.",
+exercise: "Write a powerful character without describing their rank."
+},
+{
+title: "Let Moments Breathe",
+tip: "Don’t rush important emotional beats—give them space on the page.",
+example: "He reached for her hand.\n\nStopped.\n\nThen tried again.",
+exercise: "Stretch a small action across multiple lines."
+},
+{
+title: "Use Texture in Description",
+tip: "Touch is often underused but deeply immersive.",
+example: "The fabric scratched against his skin, too fine to be comfortable.",
+exercise: "Describe a scene focusing on texture."
+},
+{
+title: "Make Magic Feel Costly",
+tip: "Power becomes interesting when it demands something in return.",
+example: "The spell worked. He just couldn’t remember why he’d needed it.",
+exercise: "Write magic with a personal cost."
+},
+{
+title: "Let Names Carry Weight",
+tip: "How and when a name is used can signal intimacy, respect, or distance.",
+example: "“My king,” she said.\n\nNot his name. Not anymore.",
+exercise: "Write a scene where a name choice matters."
+},
+{
+title: "Use Light as Emotion",
+tip: "Lighting can subtly shape the tone of a scene.",
+example: "The candlelight softened everything—edges, voices, even his resolve.",
+exercise: "Rewrite a scene by changing only the lighting."
+},
+{
+title: "Let Characters Notice What Matters to Them",
+tip: "What a character observes reveals their priorities and fears.",
+example: "He didn’t notice the throne. He noticed the guards.",
+exercise: "Describe a room through a paranoid character."
+},
+{
+title: "End Scenes With Resonance",
+tip: "The last line of a scene should echo emotionally or raise a question.",
+example: "He closed the door gently, as if that might undo what had already been said.",
+exercise: "Write a closing line that lingers."
+},
+{
+title: "Trust the Reader’s Imagination",
+tip: "Give just enough detail for the reader to build the rest themselves.",
+example: "The creature moved in a way that wasn’t meant for anything human.",
+exercise: "Describe something without fully explaining it."
+}
+];
+
+// Repeat tips to reach 150 slots
+while (tips.length < 150) {
+  tips.push(...tips.slice(0, 30));
+}
+tips.length = 150;
+
+function getDailyTip() {
+  const today = new Date();
+  const start = new Date(today.getFullYear(), 0, 0);
+  const diff = today - start;
+  const day = Math.floor(diff / (1000 * 60 * 60 * 24));
+  return tips[day % tips.length];
+}
+
+function displayTip() {
+  const tip = getDailyTip();
+
+  document.getElementById("date").innerText =
+    new Date().toLocaleDateString(undefined, {
+      weekday: "long",
+      month: "long",
+      day: "numeric"
+    });
+
+  document.getElementById("title").innerText = tip.title;
+  document.getElementById("tip").innerText = tip.tip;
+  document.getElementById("example").innerText = tip.example;
+
+  const exerciseEl = document.getElementById("exercise");
+  if (tip.exercise) {
+    exerciseEl.style.display = "block";
+    exerciseEl.innerText = "Try this: " + tip.exercise;
+  }
+}
+
+function copyTip() {
+  const text =
+    document.getElementById("title").innerText + "\n\n" +
+    document.getElementById("tip").innerText + "\n\n" +
+    document.getElementById("example").innerText;
+
+  navigator.clipboard.writeText(text);
+}
+
+displayTip();
+</script>
+
+</body>
+</html>
