@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little Player Studio ♪</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:wght@400;600&family=DM+Serif+Display&family=Fraunces:wght@400;600&family=Quicksand:wght@400;600&family=Nunito:wght@400;600;700;800&family=Inter:wght@400;600&family=Space+Mono:wght@400;700&family=Caveat:wght@500;700&display=swap">
+<script src="shared.js"></script>
+<style>
+:root{--bg:#f6f0e7;--panel:#fffdf9;--ink:#2b2420;--sub:#857669;--line:#eadfd1;--accent:#d9694a;--accent-2:#f7ddd2;--ok:#3d8a62;--warn:#b7791f;--r:12px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column;font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* top bar */
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{font-family:Fraunces,serif;font-weight:600;font-size:19px;white-space:nowrap}
+.logo span{color:var(--accent)}
+.wname{border:1px solid transparent;background:transparent;border-radius:8px;padding:6px 8px;font-weight:700;font-size:15px;min-width:120px;width:200px}
+.wname:hover,.wname:focus{border-color:var(--line);background:#fff;outline:none}
+.grow{flex:1}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;white-space:nowrap;font-weight:600}
+.btn:hover{border-color:#d8c8b5;background:#fffaf4}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.05);background:var(--accent)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--sub)}
+.btn.ghost:hover{background:var(--accent-2);color:var(--ink)}
+.btn.small{padding:4px 9px;font-size:12.5px}
+select.btn{padding-right:28px}
+
+main{flex:1;display:flex;min-height:0}
+/* sidebar */
+aside{width:400px;max-width:100%;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;gap:2px;padding:8px 10px 0;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{border:0;background:none;padding:9px 11px 10px;cursor:pointer;color:var(--sub);font-weight:700;border-bottom:2px solid transparent;white-space:nowrap}
+.tab.on{color:var(--ink);border-bottom-color:var(--accent)}
+.pane{display:none;padding:16px;overflow:auto;flex:1}
+.pane.on{display:block}
+h3{font-family:Fraunces,serif;font-weight:600;font-size:16px;margin:4px 0 10px}
+h4{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--sub);margin:18px 0 8px}
+.field{display:block;margin-bottom:10px}
+.field>span{display:block;font-size:12.5px;font-weight:700;margin-bottom:4px}
+.field small{font-weight:400;color:var(--sub)}
+.in{width:100%;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 10px;outline:none}
+.in:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-2)}
+textarea.in{resize:vertical;min-height:120px;font-family:"Space Mono",monospace;font-size:12px}
+.note{font-size:12.5px;color:var(--sub);line-height:1.5}
+.box{border:1px solid var(--line);border-radius:var(--r);padding:12px;background:#fff;margin:10px 0}
+.box.warn{background:#fff8eb;border-color:#f0d9a8}
+.box.good{background:#f0f8f2;border-color:#cfe6d6}
+details.box summary{cursor:pointer;font-weight:700}
+details.box[open] summary{margin-bottom:6px}
+details.box ul{margin:6px 0 0;padding-left:18px}
+details.box li{margin:4px 0}
+
+/* track list */
+.search{margin-bottom:10px}
+.trk{border:1px solid var(--line);border-radius:var(--r);background:#fff;margin-bottom:8px;transition:box-shadow .15s}
+.trk.drag-over{box-shadow:0 -3px 0 var(--accent)}
+.trk.dragging{opacity:.45}
+.trk-h{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 6px;cursor:pointer;user-select:none}
+.grip{cursor:grab;color:#c4b5a3;padding:2px 4px;font-size:15px;letter-spacing:-3px}
+.th{width:32px;height:32px;border-radius:6px;flex:none;background:#eee center/cover no-repeat}
+.nm{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm small{display:block;font-weight:400;color:var(--sub);overflow:hidden;text-overflow:ellipsis}
+.badge{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:20px;background:#eee;color:#666;white-space:nowrap}
+.badge.youtube{background:#ffe3e3;color:#c22}
+.badge.audio{background:#e3f1ff;color:#1c5fa8}
+.badge.none{background:#fff0d6;color:#a26b00}
+.icon-btn{border:0;background:none;width:26px;height:26px;border-radius:7px;cursor:pointer;color:var(--sub);display:grid;place-items:center;font-size:14px}
+.icon-btn:hover{background:var(--accent-2);color:var(--ink)}
+.chev{transition:transform .2s;color:var(--sub)}
+.trk.open .chev{transform:rotate(180deg)}
+.trk-b{display:none;padding:4px 12px 12px;border-top:1px dashed var(--line)}
+.trk.open .trk-b{display:block;padding-top:12px}
+.src-hint{font-size:12px;margin:-4px 0 10px;line-height:1.45}
+.src-hint.youtube{color:#a12a2a}.src-hint.audio{color:#1c5fa8}.src-hint.none{color:var(--warn)}
+.row2{display:flex;gap:8px}
+.row2>*{flex:1}
+.add-row{display:flex;gap:8px;margin-top:6px}
+.add-row .btn{flex:1;border-style:dashed}
+
+/* pickers */
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick{border:2px solid var(--line);border-radius:var(--r);background:#fff;padding:10px;cursor:pointer;text-align:left}
+.pick:hover{border-color:#dccab6}
+.pick.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-2)}
+.pick svg{width:100%;height:auto;display:block;margin-bottom:6px}
+.pick b{display:block}
+.pick small{color:var(--sub);font-size:11.5px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{flex:1;border:0;background:none;padding:7px 6px;cursor:pointer;font-weight:600;font-size:12.5px;color:var(--sub)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.sel{background:var(--accent-2);color:var(--ink)}
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.preset{border:2px solid var(--line);border-radius:10px;padding:0;cursor:pointer;overflow:hidden;background:#fff;text-align:left}
+.preset:hover{border-color:#d8c8b5}
+.preset .sw{height:42px;display:flex;align-items:flex-end;padding:6px 8px;gap:6px;font-size:15px}
+.preset .sw i{width:12px;height:12px;border-radius:50%;display:inline-block;margin-bottom:3px}
+.preset .pn{font-size:11px;font-weight:700;padding:5px 8px}
+.color-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.color-row label{flex:1;font-size:12.5px;font-weight:700}
+.color-row input[type=color]{width:34px;height:30px;border:1px solid var(--line);border-radius:8px;padding:2px;background:#fff;cursor:pointer}
+.color-row .hex{width:92px;font-family:"Space Mono",monospace;font-size:12px}
+.check{display:flex;align-items:center;gap:9px;padding:7px 0;cursor:pointer}
+.check input{width:17px;height:17px;accent-color:var(--accent)}
+.rng{display:flex;align-items:center;gap:10px}
+.rng input{flex:1;accent-color:var(--accent)}
+.rng output{width:46px;text-align:right;font-variant-numeric:tabular-nums;color:var(--sub);font-size:12.5px}
+
+/* preview */
+.stage{flex:1;display:flex;flex-direction:column;min-width:0}
+.stage-bar{display:flex;align-items:center;gap:10px;padding:10px 16px;flex-wrap:wrap;color:var(--sub);font-size:12.5px}
+.stage-bar .seg{font-size:12px}
+.canvas{flex:1;display:flex;justify-content:center;align-items:stretch;padding:0 16px 16px;min-height:0}
+.frame{width:100%;border-radius:14px;overflow:hidden;border:1px solid var(--line);transition:max-width .25s,background .25s;background:#fff;display:flex;flex-direction:column}
+.frame .fake{padding:14px 18px 0;font-family:Inter,sans-serif;font-size:13px;opacity:.55}
+.frame .fake b{display:block;font-size:22px;margin-bottom:4px}
+.frame iframe{flex:1;width:100%;border:0;min-height:420px;background:transparent}
+.frame.dark{background:#191919;color:#e6e6e4;border-color:#333}
+.frame.check{background-color:#fff;background-image:linear-gradient(45deg,#eee 25%,transparent 25%,transparent 75%,#eee 75%),linear-gradient(45deg,#eee 25%,transparent 25%,transparent 75%,#eee 75%);background-size:18px 18px;background-position:0 0,9px 9px}
+
+/* embed tab */
+.linkbox{width:100%;height:96px;font-family:"Space Mono",monospace;font-size:11px;word-break:break-all}
+ol.steps{padding-left:20px;margin:6px 0}
+ol.steps li{margin:6px 0;line-height:1.45}
+kbd{background:#f3ece3;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:12px}
+
+/* modal */
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);box-shadow:0 30px 80px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(40,30,20,.35)}
+.dlg{padding:20px}
+.dlg-f{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;transition:.25s;pointer-events:none;z-index:99}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:860px){
+  main{flex-direction:column}
+  aside{width:100%;border-right:0;border-bottom:1px solid var(--line);max-height:none}
+  .pane{overflow:visible}
+  .frame iframe{min-height:520px}
+  .wname{width:150px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Little Player <span>Studio</span> ♪</div>
+  <input class="wname" id="wname" aria-label="Widget name" data-k="name" placeholder="Name this player">
+  <label class="sr" for="wlist">Your players</label>
+  <select class="btn" id="wlist" title="Your saved players"></select>
+  <button class="btn ghost" id="newW" title="Start a new player">＋ New</button>
+  <button class="btn ghost" id="dupW" title="Make a copy of this player">⧉ Copy</button>
+  <button class="btn ghost" id="delW" title="Delete this player">🗑</button>
+  <div class="grow"></div>
+  <button class="btn primary" id="copyTop">🔗 Copy Notion link</button>
+</header>
+
+<main>
+<aside>
+  <nav class="tabs" role="tablist">
+    <button class="tab on" data-tab="tracks">🎵 Songs</button>
+    <button class="tab" data-tab="layout">🧩 Layout</button>
+    <button class="tab" data-tab="style">🎨 Style</button>
+    <button class="tab" data-tab="settings">⚙️ Settings</button>
+    <button class="tab" data-tab="embed">🔗 Put in Notion</button>
+  </nav>
+
+  <!-- SONGS -->
+  <section class="pane on" data-pane="tracks">
+    <h3>Songs</h3>
+    <input class="in search" id="search" placeholder="Search your songs…" aria-label="Search songs">
+    <div id="tracks"></div>
+    <div class="add-row">
+      <button class="btn" id="addTrack">＋ Add a song</button>
+      <button class="btn" id="bulkBtn">📋 Add many links</button>
+    </div>
+    <details class="box" style="margin-top:14px">
+      <summary>Where do song links come from?</summary>
+      <ul class="note">
+        <li><b>YouTube</b> (easiest): copy the link of any video, e.g. <code>youtube.com/watch?v=…</code> or <code>youtu.be/…</code>. It plays the <b>full song</b>, and the video shows in the cover spot. A few official videos refuse to play outside YouTube; a lyric video or the "Artist - Topic" upload usually works.</li>
+        <li><b>Audio files</b> (.mp3, .m4a, .ogg, .wav): put the file somewhere with a public link, like the <code>audio</code> folder of this GitHub repo, Dropbox, or Google Drive (sharing set to "Anyone with the link"). Dropbox and Drive share links get converted to playable links for you.</li>
+        <li>Only upload files you're allowed to share, like royalty-free tracks or your own music. For well-known songs, use the YouTube link.</li>
+        <li><b>Covers:</b> right-click any image online → <i>Copy image address</i>, then paste it. YouTube songs get their thumbnail as a cover automatically.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- LAYOUT -->
+  <section class="pane" data-pane="layout">
+    <h3>Layout</h3>
+    <div class="cards" id="layoutPick">
+      <button class="pick" data-set="layout" data-v="card">
+        <svg viewBox="0 0 120 90"><rect x="22" y="4" width="76" height="82" rx="6" fill="#f3e6d3"/><rect x="28" y="10" width="64" height="38" rx="4" fill="#d9a25f"/><rect x="28" y="53" width="40" height="5" rx="2" fill="#5a4636"/><rect x="28" y="61" width="26" height="3" rx="1.5" fill="#a89282"/><rect x="28" y="69" width="64" height="2" rx="1" fill="#c9b8a6"/><circle cx="34" cy="78" r="3" fill="#5a4636"/><circle cx="86" cy="78" r="2" fill="#a89282"/></svg>
+        <b>Classic card</b><small>Big cover, like your CommonNinja one</small>
+      </button>
+      <button class="pick" data-set="layout" data-v="vinyl">
+        <svg viewBox="0 0 120 90"><rect x="22" y="4" width="76" height="82" rx="6" fill="#f3e6d3"/><circle cx="58" cy="34" r="25" fill="#1c1c1c"/><circle cx="58" cy="34" r="17" fill="none" stroke="#333" stroke-width="1"/><circle cx="58" cy="34" r="9" fill="#d9a25f"/><path d="M85 10 L77 40" stroke="#999" stroke-width="2.5" stroke-linecap="round"/><circle cx="85" cy="10" r="3" fill="#bbb"/><rect x="38" y="65" width="40" height="4" rx="2" fill="#5a4636"/><rect x="30" y="74" width="56" height="2" rx="1" fill="#c9b8a6"/><circle cx="58" cy="81" r="3" fill="#5a4636"/></svg>
+        <b>Vinyl record</b><small>Spinning record with a tonearm</small>
+      </button>
+      <button class="pick" data-set="layout" data-v="compact">
+        <svg viewBox="0 0 120 90"><rect x="6" y="26" width="108" height="40" rx="6" fill="#f3e6d3"/><rect x="11" y="31" width="22" height="22" rx="4" fill="#d9a25f"/><rect x="38" y="33" width="38" height="4" rx="2" fill="#5a4636"/><rect x="38" y="40" width="24" height="3" rx="1.5" fill="#a89282"/><circle cx="44" cy="49" r="2.5" fill="#5a4636"/><rect x="11" y="58" width="98" height="2" rx="1" fill="#c9b8a6"/></svg>
+        <b>Compact bar</b><small>Slim, great for a page header</small>
+      </button>
+      <button class="pick" data-set="layout" data-v="cassette">
+        <svg viewBox="0 0 120 90"><rect x="22" y="4" width="76" height="82" rx="6" fill="#f3e6d3"/><rect x="28" y="10" width="64" height="44" rx="5" fill="#d9694a"/><rect x="33" y="15" width="54" height="30" rx="3" fill="#fff8ee"/><rect x="38" y="31" width="44" height="10" rx="5" fill="#2a2624"/><circle cx="44" cy="36" r="3.5" fill="#eee"/><circle cx="76" cy="36" r="3.5" fill="#eee"/><rect x="51" y="32" width="18" height="8" rx="1" fill="#d9a25f"/><rect x="40" y="20" width="40" height="3" rx="1.5" fill="#5a4636"/><rect x="28" y="62" width="64" height="2" rx="1" fill="#c9b8a6"/><circle cx="60" cy="74" r="3" fill="#5a4636"/></svg>
+        <b>Cassette tape</b><small>Mixtape vibes, reels that turn</small>
+      </button>
+    </div>
+
+    <h4>Little heading</h4>
+    <label class="field"><input class="in" data-k="label" placeholder="e.g. now playing ♪ (leave empty for none)" maxlength="60"></label>
+
+    <h4>Width</h4>
+    <div class="rng"><input type="range" min="260" max="720" step="10" data-k="width"><output data-out="width"></output></div>
+
+    <h4>Cover shape <small style="text-transform:none;letter-spacing:0">(classic card)</small></h4>
+    <div class="seg" data-seg="art"><button data-v="wide">Wide</button><button data-v="square">Square</button></div>
+
+    <h4>Play button</h4>
+    <div class="seg" data-seg="play"><button data-v="plain">Simple ▶</button><button data-v="circle">In a circle ●</button></div>
+
+    <h4>YouTube songs show their video…</h4>
+    <div class="seg" data-seg="ytView"><button data-v="cover">In the cover</button><button data-v="mini">Small, over the cover</button></div>
+    <p class="note">YouTube needs its video to stay visible. "Small" keeps your own cover image showing behind a little video window (classic card only).</p>
+  </section>
+
+  <!-- STYLE -->
+  <section class="pane" data-pane="style">
+    <h3>Style</h3>
+    <h4>Ready-made looks</h4>
+    <div class="presets" id="presets"></div>
+
+    <h4>Colors</h4>
+    <div class="color-row"><label for="c-card">Player background</label><input type="color" id="c-card" data-k="theme.card"><input class="in hex" data-k="theme.card" data-hex aria-label="Player background hex"></div>
+    <div class="color-row"><label for="c-text">Text</label><input type="color" id="c-text" data-k="theme.text"><input class="in hex" data-k="theme.text" data-hex aria-label="Text hex"></div>
+    <div class="color-row"><label for="c-muted">Soft text &amp; icons</label><input type="color" id="c-muted" data-k="theme.muted"><input class="in hex" data-k="theme.muted" data-hex aria-label="Soft text hex"></div>
+    <div class="color-row"><label for="c-accent">Accent</label><input type="color" id="c-accent" data-k="theme.accent"><input class="in hex" data-k="theme.accent" data-hex aria-label="Accent hex"></div>
+    <label class="check"><input type="checkbox" id="pageClear"> See-through around the player (blends into Notion)</label>
+    <div class="color-row" id="pageRow"><label for="c-page">Space around the player</label><input type="color" id="c-page"><input class="in hex" id="c-page-hex" aria-label="Page background hex"></div>
+
+    <h4>Fonts</h4>
+    <div class="row2">
+      <label class="field"><span>Song title</span><select class="in" data-k="theme.fontT" data-fonts></select></label>
+      <label class="field"><span>Other text</span><select class="in" data-k="theme.fontB" data-fonts></select></label>
+    </div>
+
+    <h4>Shape</h4>
+    <div class="field"><span style="font-size:12.5px;font-weight:700">Rounded corners</span>
+      <div class="rng"><input type="range" min="0" max="32" data-k="theme.radius"><output data-out="theme.radius"></output></div></div>
+    <div class="field"><span style="font-size:12.5px;font-weight:700">Shadow</span>
+      <div class="seg" data-seg="theme.shadow"><button data-v="none">None</button><button data-v="soft">Soft</button><button data-v="lifted">Lifted</button></div></div>
+    <label class="check"><input type="checkbox" data-k="theme.border"> Thin outline</label>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="pane" data-pane="settings">
+    <h3>Buttons &amp; behaviour</h3>
+    <label class="check"><input type="checkbox" data-k="opts.shuffle"> Shuffle button</label>
+    <label class="check"><input type="checkbox" data-k="opts.repeat"> Repeat button</label>
+    <label class="check"><input type="checkbox" data-k="opts.volume"> Volume button</label>
+    <label class="check"><input type="checkbox" data-k="opts.playlist"> Playlist button</label>
+    <label class="check"><input type="checkbox" data-k="opts.autoNext"> Play the next song automatically</label>
+    <label class="check"><input type="checkbox" data-k="opts.spin"> Spin the record / tape reels while playing</label>
+    <p class="note">Browsers never let music start on its own when a page opens, so you'll always press ▶ the first time.</p>
+
+    <h4>Backups</h4>
+    <p class="note">Your players are saved in this browser. Download a backup now and then, or to move them to another computer.</p>
+    <div class="row2"><button class="btn" id="backup">⬇ Download backup</button><button class="btn" id="restoreBtn">⬆ Restore backup</button></div>
+    <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+  </section>
+
+  <!-- EMBED -->
+  <section class="pane" data-pane="embed">
+    <h3>Put it in Notion</h3>
+    <div id="hostWarn" class="box warn" hidden></div>
+    <label class="field"><span>Your player link</span><textarea class="in linkbox" id="link" readonly></textarea></label>
+    <div class="row2"><button class="btn primary" id="copyLink">🔗 Copy link</button><a class="btn" id="openLink" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;color:inherit">↗ Open it</a></div>
+    <p class="note" id="linkLen"></p>
+    <div class="box">
+      <b>In Notion:</b>
+      <ol class="steps">
+        <li>Type <kbd>/embed</kbd> and press <kbd>Enter</kbd>.</li>
+        <li>Paste the link and click <b>Embed link</b>.</li>
+        <li>Drag the corners of the block to fit the player.</li>
+      </ol>
+      <p class="note">The whole player lives inside the link. After you change something, copy the new link and swap it in: click the embed's <b>•••</b> menu → <b>Replace</b> (or delete it and embed again).</p>
+    </div>
+
+    <h4>Edit a player you already made</h4>
+    <p class="note">Paste a player link (from Notion, say) to bring it back in here for editing.</p>
+    <div class="row2"><input class="in" id="importLink" placeholder="https://…/player.html?w=…"><button class="btn" id="importBtn" style="flex:0 0 auto">Open</button></div>
+
+    <h4>Advanced</h4>
+    <label class="field"><span>Player address <small>(only change this if you host the player somewhere else)</small></span><input class="in" id="base"></label>
+  </section>
+</aside>
+
+<section class="stage">
+  <div class="stage-bar">
+    <span>Preview on</span>
+    <div class="seg" id="bgSeg"><button data-v="light" class="sel">Notion light</button><button data-v="dark">Notion dark</button><button data-v="check">See-through</button></div>
+    <span>Width</span>
+    <div class="seg" id="wSeg"><button data-v="100%" class="sel">Full page</button><button data-v="720px">Column</button><button data-v="390px">Phone</button></div>
+  </div>
+  <div class="canvas">
+    <div class="frame" id="frame">
+      <div class="fake"><b>🏡 HOME</b>a little corner of my Notion</div>
+      <iframe id="preview" src="player.html?preview=1" title="Player preview" allow="autoplay; encrypted-media"></iframe>
+    </div>
+  </div>
+</section>
+</main>
+
+<dialog id="bulkDlg">
+  <form class="dlg" method="dialog">
+    <h3>Add many songs at once</h3>
+    <p class="note">Paste one link per line: YouTube links or audio file links. Titles and artists of YouTube songs get filled in for you.</p>
+    <textarea class="in" id="bulkText" placeholder="https://www.youtube.com/watch?v=…&#10;https://youtu.be/…&#10;https://example.com/my-song.mp3"></textarea>
+    <div class="dlg-f"><button class="btn" value="cancel">Cancel</button><button class="btn primary" value="ok" id="bulkOk">Add songs</button></div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+const esc = MP.esc;
+const KEY = 'mp.studio.v1', BASE_KEY = 'mp.studio.base';
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+/* ---------- storage ---------- */
+function freshWidget(name) {
+  const c = MP.defaults(); if (name) c.name = name;
+  return { cfg: c, updated: Date.now() };
+}
+function loadStore() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && s.widgets && Object.keys(s.widgets).length) {
+      if (!s.widgets[s.current]) s.current = Object.keys(s.widgets)[0];
+      for (const id in s.widgets) s.widgets[id].cfg = MP.normalize(s.widgets[id].cfg);
+      return s;
+    }
+  } catch (e) { /* start fresh */ }
+  const id = uid();
+  return { current: id, widgets: { [id]: freshWidget('My first player') } };
+}
+let store = loadStore();
+let cfg = store.widgets[store.current].cfg;
+const openIds = new Set();
+function tagIds() { cfg.tracks.forEach(t => { if (!t._id) t._id = uid(); }); }
+tagIds();
+
+function persist() {
+  store.widgets[store.current] = { cfg, updated: Date.now() };
+  try { localStorage.setItem(KEY, JSON.stringify(store)); }
+  catch (e) { toast('Could not save in this browser (storage full or blocked).'); }
+}
+
+/* ---------- path helpers ---------- */
+const getP = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
+function setP(o, p, v) { const ks = p.split('.'), last = ks.pop(); ks.reduce((a, k) => a[k], o)[last] = v; }
+
+/* ---------- change pipeline ---------- */
+let pvT, linkT;
+function changed(what) {
+  persist();
+  clearTimeout(pvT); pvT = setTimeout(sendPreview, 120);
+  clearTimeout(linkT); linkT = setTimeout(makeLink, 300);
+  if (what === 'tracks') renderTracks();
+  if (what === 'name') renderWidgetList();
+}
+
+/* ---------- preview ---------- */
+const preview = $('#preview');
+function sendPreview() {
+  if (preview.contentWindow) preview.contentWindow.postMessage({ type: 'mp-config', cfg: MP.clean(cfg) }, '*');
+}
+window.addEventListener('message', e => {
+  if (e.source === preview.contentWindow && e.data && e.data.type === 'mp-ready') sendPreview();
+});
+function segPick(seg, fn) {
+  seg.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    $$('button', seg).forEach(x => x.classList.toggle('sel', x === b)); fn(b.dataset.v);
+  });
+}
+const frame = $('#frame');
+segPick($('#bgSeg'), v => { frame.classList.toggle('dark', v === 'dark'); frame.classList.toggle('check', v === 'check'); });
+segPick($('#wSeg'), v => { frame.style.maxWidth = v; });
+
+/* ---------- tabs ---------- */
+$('.tabs').addEventListener('click', e => {
+  const t = e.target.closest('.tab'); if (!t) return;
+  $$('.tab').forEach(x => x.classList.toggle('on', x === t));
+  $$('.pane').forEach(p => p.classList.toggle('on', p.dataset.pane === t.dataset.tab));
+  if (t.dataset.tab === 'embed') makeLink();
+});
+
+/* ---------- generic form binding ---------- */
+const fontSel = $$('[data-fonts]');
+fontSel.forEach(s => { s.innerHTML = Object.keys(MP.FONTS).map(f => `<option style="font-family:${esc(MP.fontStack(f))}">${f}</option>`).join(''); });
+function validHex(v) { return /^#[0-9a-f]{6}$/i.test(v); }
+function fillForm() {
+  $$('[data-k]').forEach(el => {
+    const v = getP(cfg, el.dataset.k);
+    if (el.type === 'checkbox') el.checked = !!v;
+    else if (el.type === 'color') el.value = validHex(v) ? v : '#000000';
+    else el.value = v == null ? '' : v;
+  });
+  $$('[data-out]').forEach(o => { o.textContent = getP(cfg, o.dataset.out) + 'px'; });
+  $$('[data-set]').forEach(b => b.classList.toggle('sel', getP(cfg, b.dataset.set) === b.dataset.v));
+  $$('[data-seg]').forEach(seg => $$('button', seg).forEach(b => b.classList.toggle('sel', getP(cfg, seg.dataset.seg) === b.dataset.v)));
+  const clear = !cfg.theme.page || cfg.theme.page === 'transparent';
+  $('#pageClear').checked = clear;
+  $('#pageRow').style.display = clear ? 'none' : '';
+  const pc = clear ? '#ffffff' : cfg.theme.page;
+  $('#c-page').value = validHex(pc) ? pc : '#ffffff'; $('#c-page-hex').value = pc;
+}
+document.addEventListener('input', e => {
+  const el = e.target, k = el.dataset && el.dataset.k;
+  if (!k) return;
+  let v = el.type === 'checkbox' ? el.checked : (el.type === 'range' || el.type === 'number') ? +el.value : el.value;
+  if ('hex' in el.dataset) { if (!v.startsWith('#')) v = '#' + v; if (!validHex(v)) return; }
+  setP(cfg, k, v);
+  $$(`[data-k="${k}"]`).forEach(o => { if (o !== el && o.type !== 'checkbox') o.value = v; });
+  $$(`[data-out="${k}"]`).forEach(o => { o.textContent = v + 'px'; });
+  changed(k === 'name' ? 'name' : null);
+});
+document.addEventListener('change', e => { if (e.target.matches('select[data-k]')) { setP(cfg, e.target.dataset.k, e.target.value); changed(); } });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-set]');
+  if (b) { setP(cfg, b.dataset.set, b.dataset.v); fillForm(); changed(); return; }
+  const sb = e.target.closest('[data-seg] button');
+  if (sb) { setP(cfg, sb.closest('[data-seg]').dataset.seg, sb.dataset.v); fillForm(); changed(); }
+});
+$('#pageClear').addEventListener('change', e => {
+  cfg.theme.page = e.target.checked ? 'transparent' : ($('#c-page').value || '#ffffff');
+  fillForm(); changed();
+});
+function setPage(v) { if (!v.startsWith('#')) v = '#' + v; if (!validHex(v)) return; cfg.theme.page = v; $('#c-page').value = v; $('#c-page-hex').value = v; changed(); }
+$('#c-page').addEventListener('input', e => setPage(e.target.value));
+$('#c-page-hex').addEventListener('input', e => setPage(e.target.value.trim()));
+
+/* ---------- presets ---------- */
+$('#presets').innerHTML = MP.PRESETS.map((p, k) => `<button class="preset" data-preset="${k}" title="${esc(p.name)}">
+  <div class="sw" style="background:${p.theme.card};color:${p.theme.text};font-family:${esc(MP.fontStack(p.theme.fontT))}">Aa<i style="background:${p.theme.accent}"></i><i style="background:${p.theme.muted}"></i></div>
+  <div class="pn">${esc(p.name)}</div></button>`).join('');
+$('#presets').addEventListener('click', e => {
+  const b = e.target.closest('[data-preset]'); if (!b) return;
+  Object.assign(cfg.theme, MP.PRESETS[+b.dataset.preset].theme);
+  fillForm(); changed(); toast('✨ ' + MP.PRESETS[+b.dataset.preset].name);
+});
+
+/* ---------- tracks ---------- */
+const SRC_HINT = {
+  'YouTube': ['youtube', '▶ YouTube video: plays the whole song, with the video in the cover spot.'],
+  'Dropbox': ['audio', '☁ Dropbox link: turned into a playable link automatically.'],
+  'Google Drive': ['audio', '☁ Google Drive link: set sharing to “Anyone with the link”. Very big files may not play.'],
+  'GitHub': ['audio', '🐙 GitHub file: turned into a direct link automatically.'],
+  'Audio file': ['audio', '🎧 Audio file link.']
+};
+function srcMeta(u) {
+  const s = MP.sourceInfo(u);
+  if (s.type === 'none') return { cls: 'none', badge: u ? 'Check link' : 'No link', hint: u ? '⚠ That doesn’t look like a web link yet (it should start with https://).' : 'Paste a YouTube link or an audio file link.' };
+  const [cls, hint] = SRC_HINT[s.host] || SRC_HINT['Audio file'];
+  let h = hint;
+  if (s.type === 'audio' && s.host === 'Audio file' && !/\.(mp3|m4a|aac|ogg|oga|opus|wav|flac|webm)(\?|#|$)/i.test(s.src))
+    h = '🎧 Audio link. If it doesn’t play, make sure it opens the file itself (ideally ending in .mp3), not a web page.';
+  return { cls, badge: s.type === 'youtube' ? 'YouTube' : 'Audio', hint: h, yt: s.type === 'youtube' };
+}
+function thumbStyle(t) {
+  const cv = MP.coverFor(t);
+  if (cv) return `background-image:url('${esc(cv).replace(/'/g, '%27')}')`;
+  const h = MP.hue((t.t || '') + (t.a || ''));
+  return `background-image:linear-gradient(135deg,hsl(${h} 55% 68%),hsl(${(h + 50) % 360} 45% 40%))`;
+}
+function trackHead(t) {
+  const m = srcMeta(t.u);
+  return `<span class="grip" title="Drag to reorder" aria-hidden="true">⋮⋮</span>
+    <span class="th" style="${thumbStyle(t)}"></span>
+    <span class="nm">${esc(t.t || 'Untitled song')}<small>${esc(t.a || '')}</small></span>
+    <span class="badge ${m.cls}">${m.badge}</span>
+    <button class="icon-btn" data-act="dup" title="Duplicate">⧉</button>
+    <button class="icon-btn" data-act="del" title="Delete">🗑</button>
+    <span class="chev" aria-hidden="true">▾</span>`;
+}
+function renderTracks() {
+  const q = $('#search').value.trim().toLowerCase();
+  const box = $('#tracks');
+  if (!cfg.tracks.length) { box.innerHTML = '<div class="box note" style="text-align:center">No songs yet. Add your first one below ♪</div>'; return; }
+  box.innerHTML = cfg.tracks.map((t, i) => {
+    if (q && !(`${t.t} ${t.a}`.toLowerCase().includes(q))) return '';
+    const m = srcMeta(t.u);
+    return `<div class="trk ${openIds.has(t._id) ? 'open' : ''}" data-i="${i}">
+      <div class="trk-h" role="button" tabindex="0" aria-expanded="${openIds.has(t._id)}">${trackHead(t)}</div>
+      <div class="trk-b">
+        <label class="field"><span>Song title</span><input class="in" data-f="t" value="${esc(t.t)}"></label>
+        <label class="field"><span>Artist</span><input class="in" data-f="a" value="${esc(t.a)}"></label>
+        <label class="field"><span>Song link <small>YouTube or audio file</small></span><input class="in" data-f="u" value="${esc(t.u)}" placeholder="https://youtube.com/watch?v=…  or  https://…/song.mp3"></label>
+        <div class="src-hint ${m.cls}">${m.hint}</div>
+        <button class="btn small" data-act="fetch" ${m.yt ? '' : 'hidden'} style="margin:-2px 0 10px">✨ Fill in title &amp; artist from YouTube</button>
+        <label class="field"><span>Cover image link <small>optional${m.yt ? ', uses the video thumbnail if empty' : ''}</small></span><input class="in" data-f="c" value="${esc(t.c)}" placeholder="https://…/cover.jpg"></label>
+        <div class="row2"><button class="btn small" data-act="up">↑ Move up</button><button class="btn small" data-act="down">↓ Move down</button></div>
+      </div></div>`;
+  }).join('') || '<p class="note">No songs match your search.</p>';
+}
+const tracksBox = $('#tracks');
+tracksBox.addEventListener('input', e => {
+  const f = e.target.dataset.f; if (!f) return;
+  const el = e.target.closest('.trk'), i = +el.dataset.i, t = cfg.tracks[i];
+  t[f] = e.target.value;
+  $('.trk-h', el).innerHTML = trackHead(t);
+  if (f === 'u') {
+    const m = srcMeta(t.u), hint = $('.src-hint', el);
+    hint.className = 'src-hint ' + m.cls; hint.textContent = m.hint;
+    $('[data-act=fetch]', el).hidden = !m.yt;
+  }
+  changed();
+});
+tracksBox.addEventListener('focusout', e => {
+  // auto-fill a brand-new YouTube song's title when its link is pasted
+  if (e.target.dataset.f !== 'u') return;
+  const i = +e.target.closest('.trk').dataset.i, t = cfg.tracks[i];
+  if (t && !t.t && MP.youtubeId(t.u)) fillFromYouTube(i);
+});
+tracksBox.addEventListener('click', e => {
+  const trkEl = e.target.closest('.trk'); if (!trkEl) return;
+  const i = +trkEl.dataset.i, t = cfg.tracks[i];
+  const act = e.target.closest('[data-act]');
+  if (act) {
+    const a = act.dataset.act;
+    if (a === 'del') { if (confirm(`Remove “${t.t || 'this song'}”?`)) { cfg.tracks.splice(i, 1); changed('tracks'); } }
+    else if (a === 'dup') { const c = Object.assign({}, t, { _id: uid() }); cfg.tracks.splice(i + 1, 0, c); changed('tracks'); }
+    else if (a === 'up' && i > 0) { cfg.tracks.splice(i - 1, 0, cfg.tracks.splice(i, 1)[0]); changed('tracks'); }
+    else if (a === 'down' && i < cfg.tracks.length - 1) { cfg.tracks.splice(i + 1, 0, cfg.tracks.splice(i, 1)[0]); changed('tracks'); }
+    else if (a === 'fetch') fillFromYouTube(i, true);
+    return;
+  }
+  if (e.target.closest('.trk-h')) toggleOpen(trkEl, t);
+});
+tracksBox.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('trk-h')) {
+    e.preventDefault(); const el = e.target.closest('.trk'); toggleOpen(el, cfg.tracks[+el.dataset.i]);
+  }
+});
+function toggleOpen(el, t) {
+  const open = !openIds.has(t._id);
+  open ? openIds.add(t._id) : openIds.delete(t._id);
+  el.classList.toggle('open', open);
+  $('.trk-h', el).setAttribute('aria-expanded', open);
+}
+// drag to reorder (by the grip)
+let dragI = null;
+tracksBox.addEventListener('mousedown', e => { const g = e.target.closest('.grip'); if (g) g.closest('.trk').draggable = true; });
+tracksBox.addEventListener('dragstart', e => { const el = e.target.closest('.trk'); dragI = +el.dataset.i; el.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; });
+tracksBox.addEventListener('dragover', e => { const el = e.target.closest('.trk'); if (dragI === null || !el) return; e.preventDefault(); $$('.trk', tracksBox).forEach(x => x.classList.toggle('drag-over', x === el)); });
+tracksBox.addEventListener('drop', e => {
+  const el = e.target.closest('.trk'); if (dragI === null || !el) return; e.preventDefault();
+  const to = +el.dataset.i; const item = cfg.tracks.splice(dragI, 1)[0]; cfg.tracks.splice(to, 0, item); dragI = null; changed('tracks');
+});
+tracksBox.addEventListener('dragend', () => { dragI = null; $$('.trk', tracksBox).forEach(x => { x.draggable = false; x.classList.remove('dragging', 'drag-over'); }); });
+
+$('#search').addEventListener('input', renderTracks);
+$('#addTrack').addEventListener('click', () => {
+  const t = { t: '', a: '', u: '', c: '', _id: uid() };
+  cfg.tracks.push(t); openIds.add(t._id); $('#search').value = ''; changed('tracks');
+  const last = $$('.trk', tracksBox).pop(); if (last) { last.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); $('[data-f=u]', last).focus(); }
+});
+
+/* ---------- YouTube titles ---------- */
+async function ytInfo(url) {
+  for (const b of ['https://www.youtube.com/oembed?format=json&url=', 'https://noembed.com/embed?url=']) {
+    try { const r = await fetch(b + encodeURIComponent(url)); if (!r.ok) continue; const j = await r.json(); if (j && j.title) return j; } catch (e) { /* try next */ }
+  }
+  return null;
+}
+function splitTitle(j) {
+  let title = j.title.replace(/\s*[(\[][^)\]]*(official|video|audio|lyric|visuali[sz]er|\bmv\b|m\/v|\bhd\b|4k|remaster)[^)\]]*[)\]]/ig, '').trim();
+  let artist = (j.author_name || '').replace(/\s*-\s*Topic$/i, '').replace(/\s*VEVO$/i, '').trim();
+  const m = title.match(/^(.+?)\s+[-–—|]\s+(.+)$/);
+  if (m) { artist = m[1].trim(); title = m[2].trim(); }
+  return { t: title, a: artist };
+}
+async function fillFromYouTube(i, loud) {
+  const t = cfg.tracks[i]; if (!t) return;
+  const j = await ytInfo(t.u);
+  if (!j) { if (loud) toast("Couldn't get the info from YouTube. Type it in yourself ✍️"); return; }
+  const s = splitTitle(j);
+  if (loud || !t.t) t.t = s.t;
+  if (loud || !t.a) t.a = s.a;
+  changed('tracks');
+}
+
+/* ---------- bulk add ---------- */
+const bulkDlg = $('#bulkDlg');
+$('#bulkBtn').addEventListener('click', () => { $('#bulkText').value = ''; bulkDlg.showModal(); });
+bulkDlg.addEventListener('close', async () => {
+  if (bulkDlg.returnValue !== 'ok') return;
+  const lines = $('#bulkText').value.split(/\s*\n\s*/).map(s => s.trim()).filter(Boolean);
+  if (!lines.length) return;
+  const start = cfg.tracks.length;
+  lines.forEach(u => {
+    let name = '';
+    if (!MP.youtubeId(u)) { try { name = decodeURIComponent(new URL(u).pathname.split('/').pop()).replace(/\.[a-z0-9]{2,4}$/i, '').replace(/[_-]+/g, ' ').trim(); } catch (e) {} }
+    cfg.tracks.push({ t: name, a: '', u, c: '', _id: uid() });
+  });
+  changed('tracks'); toast(`Added ${lines.length} song${lines.length > 1 ? 's' : ''} ♪`);
+  await Promise.all(cfg.tracks.slice(start).map((t, k) => MP.youtubeId(t.u) ? fillFromYouTube(start + k) : null));
+});
+
+/* ---------- widgets (save / switch / new / copy / delete) ---------- */
+function renderWidgetList() {
+  const ids = Object.keys(store.widgets).sort((a, b) => store.widgets[b].updated - store.widgets[a].updated);
+  $('#wlist').innerHTML = `<optgroup label="Your players">` + ids.map(id => `<option value="${id}" ${id === store.current ? 'selected' : ''}>${esc(store.widgets[id].cfg.name || 'Untitled')}</option>`).join('') + `</optgroup>`;
+}
+function switchTo(id) {
+  persist();
+  store.current = id; cfg = store.widgets[id].cfg; tagIds(); openIds.clear();
+  persist(); fillForm(); renderTracks(); renderWidgetList(); sendPreview(); makeLink();
+}
+$('#wlist').addEventListener('change', e => switchTo(e.target.value));
+$('#newW').addEventListener('click', () => { const id = uid(); store.widgets[id] = freshWidget('New player'); switchTo(id); toast('New player ✨'); $('#wname').select(); });
+$('#dupW').addEventListener('click', () => {
+  const id = uid(); const c = JSON.parse(JSON.stringify(cfg)); c.name = (cfg.name || 'Player') + ' (copy)';
+  c.tracks.forEach(t => { t._id = uid(); });
+  store.widgets[id] = { cfg: c, updated: Date.now() }; switchTo(id); toast('Copied ⧉');
+});
+$('#delW').addEventListener('click', () => {
+  if (!confirm(`Delete “${cfg.name || 'this player'}” from the studio?\n(Players already in Notion keep working.)`)) return;
+  delete store.widgets[store.current];
+  const ids = Object.keys(store.widgets);
+  if (!ids.length) { const id = uid(); store.widgets[id] = freshWidget('My player'); ids.push(id); }
+  store.current = ids[0]; cfg = store.widgets[ids[0]].cfg;
+  switchTo(ids[0]);
+});
+
+/* ---------- link ---------- */
+function defaultBase() { return new URL('player.html', location.href).href.split('?')[0]; }
+function base() { return (localStorage.getItem(BASE_KEY) || defaultBase()).trim(); }
+$('#base').value = base();
+$('#base').addEventListener('change', e => {
+  const v = e.target.value.trim();
+  if (!v || v === defaultBase()) localStorage.removeItem(BASE_KEY); else localStorage.setItem(BASE_KEY, v);
+  e.target.value = base(); makeLink();
+});
+let lastLink = '';
+async function makeLink() {
+  const code = await MP.encode(cfg);
+  lastLink = base() + '?w=' + code;
+  $('#link').value = lastLink;
+  $('#openLink').href = lastLink;
+  const n = lastLink.length;
+  $('#linkLen').textContent = n > 7000 ? `⚠ This link is very long (${n.toLocaleString()} characters). Shorter cover image links or fewer songs make it more reliable.` : `${cfg.tracks.length} song${cfg.tracks.length === 1 ? '' : 's'} · link is ${n.toLocaleString()} characters`;
+  let u; try { u = new URL(base()); } catch (e) { u = null; }
+  const w = $('#hostWarn');
+  if (!u || u.protocol === 'file:' || /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(u.hostname)) {
+    w.hidden = false;
+    w.innerHTML = '<b>Heads up:</b> this studio is running from your own computer, so Notion can’t open this link yet. Open the studio from its online address (your GitHub Pages link, see the README) and copy the link from there.';
+  } else w.hidden = true;
+  return lastLink;
+}
+async function copyLink() {
+  const l = await makeLink();
+  try { await navigator.clipboard.writeText(l); toast('Link copied! Paste it in Notion with /embed 💖'); }
+  catch (e) { $('#link').select(); document.execCommand('copy'); toast('Link copied!'); }
+}
+$('#copyLink').addEventListener('click', copyLink);
+$('#copyTop').addEventListener('click', copyLink);
+$('#importBtn').addEventListener('click', async () => {
+  const v = $('#importLink').value.trim();
+  let code = null;
+  try { code = new URL(v).searchParams.get('w'); } catch (e) { const m = v.match(/[?&]w=([\w-]+)/); code = m && m[1]; }
+  if (!code) { toast('That doesn’t look like a player link.'); return; }
+  try {
+    const c = await MP.decode(code); c.name = (c.name || 'Player') + ' (edited)';
+    const id = uid(); store.widgets[id] = { cfg: c, updated: Date.now() }; $('#importLink').value = '';
+    switchTo(id); toast('Opened for editing ✏️');
+  } catch (e) { toast('That link seems cut off. Copy the whole thing and try again.'); }
+});
+
+/* ---------- backups ---------- */
+$('#backup').addEventListener('click', () => {
+  const data = { app: 'little-player-studio', v: 1, widgets: Object.values(store.widgets).map(w => MP.clean(w.cfg)) };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+  a.download = 'my-music-players.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$('#restoreBtn').addEventListener('click', () => $('#restoreFile').click());
+$('#restoreFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    const list = Array.isArray(data.widgets) ? data.widgets : [];
+    if (!list.length) throw new Error('empty');
+    let last;
+    list.forEach(c => { last = uid(); store.widgets[last] = { cfg: MP.normalize(c), updated: Date.now() }; });
+    switchTo(last); toast(`Restored ${list.length} player${list.length > 1 ? 's' : ''} ✨`);
+  } catch (err) { toast('That file isn’t a player backup.'); }
+  e.target.value = '';
+});
+
+/* ---------- toast ---------- */
+let tT;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('show'), 2400); }
+
+/* ---------- go ---------- */
+fillForm(); renderTracks(); renderWidgetList(); makeLink(); persist();
+})();
+</script>
+</body>
+</html>
